@@ -23,7 +23,7 @@ export const runAgent = async (
   return conversationHistory;
 };
 
-runAgent("Hello, can you hear me?", [], {
+runAgent("Who won the 2025 nba finals?", [], {
   onToken: () => {},
   onToolCallStart: () => {},
   onToolCallEnd: () => {},
