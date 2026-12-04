@@ -25,10 +25,12 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^2.0.117",
     "@ai-sdk/openai": "^2.0.72",
     "@lmnr-ai/lmnr": "^0.7.9",
     "@types/shelljs": "^0.8.17",
     "ai": "^5.0.102",
+    "dotenv": "^17.2.3",
     "ink": "^6.5.1",
     "ink-spinner": "^5.0.0",
     "react": "^19.2.0",
