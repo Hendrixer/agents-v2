@@ -125,6 +125,17 @@ This is the simplest possible "agent" - really just an LLM call. It's not a true
 
 We'll add these capabilities in the following lessons.
 
+Update the `runAgent` call at the bottom of the file to ask a question the model can't answer from its training data:
+
+```typescript
+runAgent("Who won the 2025 nba finals?", [], {
+  onToken: () => {},
+  onToolCallStart: () => {},
+  onToolCallEnd: () => {},
+```
+
+(Previously this was `runAgent("Hello, can you hear me?", [], {`.)
+
 ## Key Points
 
 1. **Agents = LLM + Actions + Loop** - The model decides what to do and keeps going
