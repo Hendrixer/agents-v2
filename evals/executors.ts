@@ -25,7 +25,7 @@ export async function singleTurnExecutor(
   }
 
   const result = await generateText({
-    model: openai(data.config?.model ?? "gpt-5-mini"),
+    model: openai(data.config?.model ?? "gpt-6-luna"),
     messages,
     tools,
     stopWhen: stepCountIs(1), // Single step - just get tool selection
@@ -63,7 +63,7 @@ export async function multiTurnWithMocks(
   ];
 
   const result = await generateText({
-    model: openai(data.config?.model ?? "gpt-5-mini"),
+    model: openai(data.config?.model ?? "gpt-6-luna"),
     messages,
     tools,
     stopWhen: stepCountIs(data.config?.maxSteps ?? 20),
