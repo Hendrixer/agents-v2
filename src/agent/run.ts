@@ -1,4 +1,4 @@
-import { streamText, type ModelMessage } from "ai";
+import { streamText, type ModelMessage, type ToolSet } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { getTracer } from "@lmnr-ai/lmnr";
 import { tools } from "./tools/index.ts";
@@ -20,7 +20,16 @@ Laminar.initialize({
   projectApiKey: process.env.LMNR_API_KEY,
 });
 
-const MODEL_NAME = "gpt-5-mini";
+const MODEL_NAME = "gpt-6-luna";
+
+// The model only gets the definitions: without `execute` the SDK cannot run a
+// tool by itself, so nothing happens before the user approves it.
+const toolDefinitions: ToolSet = Object.fromEntries(
+  Object.entries(tools).map(([name, definition]) => [
+    name,
+    { ...definition, execute: undefined },
+  ]),
+);
 
 export async function runAgent(
   userMessage: string,
@@ -74,7 +83,7 @@ export async function runAgent(
     const result = streamText({
       model: openai(MODEL_NAME),
       messages,
-      tools,
+      tools: toolDefinitions,
       experimental_telemetry: {
         isEnabled: true,
         tracer: getTracer(),
@@ -94,11 +103,16 @@ export async function runAgent(
 
         if (chunk.type === "tool-call") {
           const input = "input" in chunk ? chunk.input : {};
-          toolCalls.push({
-            toolCallId: chunk.toolCallId,
-            toolName: chunk.toolName,
-            args: input as Record<string, unknown>,
-          });
+          // Provider tools and invalid calls already have their result
+          const alreadyHandled =
+            chunk.providerExecuted || ("invalid" in chunk && chunk.invalid);
+          if (!alreadyHandled) {
+            toolCalls.push({
+              toolCallId: chunk.toolCallId,
+              toolName: chunk.toolName,
+              args: input as Record<string, unknown>,
+            });
+          }
           callbacks.onToolCallStart(chunk.toolName, input);
         }
       }
@@ -141,16 +155,18 @@ export async function runAgent(
     // Process tool calls sequentially with approval for each
     let rejected = false;
     for (const tc of toolCalls) {
-      const approved = await callbacks.onToolApproval(tc.toolName, tc.args);
-
-      if (!approved) {
-        rejected = true;
-        break;
+      // After one rejection, the remaining calls are not run either
+      if (!rejected) {
+        rejected = !(await callbacks.onToolApproval(tc.toolName, tc.args));
       }
 
-      const result = await executeTool(tc.toolName, tc.args);
-      callbacks.onToolCallEnd(tc.toolName, result);
+      let result = "Not executed: the user rejected the tool call.";
+      if (!rejected) {
+        result = await executeTool(tc.toolName, tc.args);
+        callbacks.onToolCallEnd(tc.toolName, result);
+      }
 
+      // Every tool call needs a result, or the next request fails
       messages.push({
         role: "tool",
         content: [

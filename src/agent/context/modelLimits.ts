@@ -10,6 +10,11 @@ export const DEFAULT_THRESHOLD = 0.8;
  * Currently only includes GPT-5 models
  */
 const MODEL_LIMITS: Record<string, ModelLimits> = {
+  "gpt-6-luna": {
+    inputLimit: 922000,
+    outputLimit: 128000,
+    contextWindow: 1050000,
+  },
   "gpt-5": {
     inputLimit: 272000,
     outputLimit: 128000,
