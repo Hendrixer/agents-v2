@@ -54,3 +54,8 @@ Thumbs.db
 .turbo/
 .wrangler/
 openspec/
+
+# Local tooling
+.claude/skills/
+.lmnr/
+.serena/
