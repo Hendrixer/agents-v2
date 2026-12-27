@@ -13,9 +13,18 @@ export const filterCompatibleMessages = (
       return true;
     }
 
-    // Keep assistant messages that have text content
+    // Keep assistant messages that have text content or local tool calls
     if (msg.role === "assistant") {
       const content = msg.content;
+      // Dropping a tool call would orphan its tool result (API error 400)
+      if (
+        Array.isArray(content) &&
+        content.some(
+          (part) => part.type === "tool-call" && !part.providerExecuted,
+        )
+      ) {
+        return true;
+      }
       if (typeof content === "string" && content.trim()) {
         return true;
       }
